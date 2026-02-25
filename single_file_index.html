@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Método Cliente de Volta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- React and ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Framer Motion (Motion) -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'bg-primary': '#0F0F0F',
+                        'bg-secondary': '#1C1C1C',
+                        'gold-primary': '#C8A951',
+                        'gold-hover': '#B8933F',
+                        'red-cta': '#C62828',
+                        'red-hover': '#A61E1E',
+                        'text-primary': '#FFFFFF',
+                        'text-secondary': '#D6D6D6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0F0F0F;
+            color: #FFFFFF;
+            font-family: 'Poppins', sans-serif;
+        }
+        .selection\:bg-gold-primary ::selection {
+            background-color: #C8A951;
+            color: #0F0F0F;
+        }
+    </style>
+</head>
+<body class="selection:bg-gold-primary selection:text-bg-primary">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // Lucide Icon Component Wrapper
+        const Icon = ({ name, className }) => {
+            const iconRef = useRef(null);
+            useEffect(() => {
+                if (iconRef.current) {
+                    const icon = lucide.icons[name];
+                    if (icon) {
+                        const svg = lucide.createIcons({
+                            icons: { [name]: icon },
+                            attrs: { class: className }
+                        });
+                    }
+                }
+            }, [name, className]);
+            return <i ref={iconRef} data-lucide={name} className={className}></i>;
+        };
+
+        const CheckCircle2 = (props) => <Icon name="check-circle-2" {...props} />;
+        const MessageSquare = (props) => <Icon name="message-square" {...props} />;
+        const Zap = (props) => <Icon name="zap" {...props} />;
+        const Smartphone = (props) => <Icon name="smartphone" {...props} />;
+        const Clock = (props) => <Icon name="clock" {...props} />;
+        const ShieldCheck = (props) => <Icon name="shield-check" {...props} />;
+        const ChevronDown = (props) => <Icon name="chevron-down" {...props} />;
+        const ChevronLeft = (props) => <Icon name="chevron-left" {...props} />;
+        const ChevronRight = (props) => <Icon name="chevron-right" {...props} />;
+        const Star = (props) => <Icon name="star" {...props} />;
+        const Users = (props) => <Icon name="users" {...props} />;
+        const TrendingUp = (props) => <Icon name="trending-up" {...props} />;
+        const Gift = (props) => <Icon name="gift" {...props} />;
+        const Lock = (props) => <Icon name="lock" {...props} />;
+        const PlayCircle = (props) => <Icon name="play-circle" {...props} />;
+        const ArrowRight = (props) => <Icon name="arrow-right" {...props} />;
+
+        const FAQItem = ({ question, answer }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            return (
+                <div className="border-b border-gold-primary/20 py-3">
+                    <button 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="flex w-full items-center justify-between text-left focus:outline-none group"
+                    >
+                        <span className="text-sm font-bold text-text-primary group-hover:text-gold-primary transition-colors">{question}</span>
+                        <ChevronDown className={`h-4 w-4 text-gold-primary transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    <AnimatePresence>
+                        {isOpen && (
+                            <motion.div 
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                className="overflow-hidden"
+                            >
+                                <p className="mt-3 text-text-secondary leading-relaxed">{answer}</p>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        };
+
+        const PlanCard = ({ title, price, features, isPopular, ctaText, onClick }) => (
+            <div className={`relative p-8 rounded-2xl border ${isPopular ? 'border-gold-primary bg-bg-secondary shadow-[0_0_50px_rgba(200,169,81,0.1)]' : 'border-gold-primary/20 bg-bg-primary'} flex flex-col h-full transition-transform hover:scale-[1.02] duration-300`}>
+                {isPopular && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gold-primary text-bg-primary text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-[0.2em] shadow-lg">
+                        Mais Escolhido
+                    </div>
+                )}
+                <h3 className="text-xl font-display font-bold text-text-primary mb-1 uppercase italic">{title}</h3>
+                <div className="flex items-baseline gap-1 mb-6">
+                    <span className="text-gold-primary text-sm font-bold">R$</span>
+                    <span className="text-4xl font-black text-text-primary tracking-tighter">{price}</span>
+                </div>
+                <ul className="space-y-3 mb-8 flex-grow">
+                    {features.map((f, i) => (
+                        <li key={i} className="flex items-start gap-3 text-text-secondary">
+                            <CheckCircle2 className="h-5 w-5 text-gold-primary shrink-0" />
+                            <span className="font-medium text-sm">{f}</span>
+                        </li>
+                    ))}
+                </ul>
+                <button 
+                    onClick={onClick}
+                    className={`w-full py-4 rounded-lg font-black text-lg transition-all active:scale-95 uppercase tracking-tight ${isPopular ? 'bg-red-cta text-text-primary hover:bg-red-hover shadow-xl shadow-red-cta/20' : 'bg-text-primary text-bg-primary hover:bg-text-secondary'}`}>
+                    {ctaText}
+                </button>
+            </div>
+        );
+
+        const UpsellPopup = ({ isOpen, onClose }) => (
+            <AnimatePresence>
+                {isOpen && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center px-6">
+                        <motion.div 
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={onClose}
+                            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+                        />
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                            className="relative bg-bg-secondary border border-gold-primary/30 w-full max-w-lg rounded-3xl p-8 md:p-12 shadow-[0_0_100px_rgba(200,169,81,0.2)] text-center"
+                        >
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-primary/10 border border-gold-primary/30 text-gold-primary text-[10px] font-black mb-6 uppercase tracking-[0.4em]">
+                                Oportunidade Única
+                            </div>
+                            
+                            <h2 className="text-2xl md:text-3xl font-display font-bold uppercase italic mb-4 leading-tight">
+                                Espere! Leve o <span className="text-gold-primary">Plano Profissional</span> por um preço ridículo.
+                            </h2>
+                            
+                            <p className="text-text-secondary text-sm md:text-base mb-6 leading-relaxed">
+                                Você escolheu o básico, mas por apenas <span className="text-text-primary font-bold">R$ 9,00 a mais</span>, você garante:
+                            </p>
+
+                            <ul className="text-left space-y-2 mb-8 max-w-xs mx-auto">
+                                {[
+                                    "Tudo do Plano Essencial",
+                                    "Bônus #01: Aumento de Preço",
+                                    "Bônus #02: Oferta VIP",
+                                    "Grupo Fechado de Suporte (7 dias)",
+                                    "Aula: Como tirar fotos que vendem"
+                                ].map((item, i) => (
+                                    <li key={i} className="flex items-center gap-3 text-text-secondary text-sm">
+                                        <CheckCircle2 className="h-4 w-4 text-gold-primary shrink-0" />
+                                        <span className="font-medium">{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
+
+                            <div className="bg-bg-primary p-6 rounded-2xl border border-gold-primary/10 mb-8">
+                                <div className="text-text-secondary text-xs uppercase font-bold mb-2">Plano Profissional hoje:</div>
+                                <div className="flex items-center justify-center gap-3">
+                                    <span className="text-text-secondary/40 line-through text-lg font-bold italic">R$ 36,90</span>
+                                    <span className="text-gold-primary font-black text-4xl uppercase tracking-tighter italic">R$ 26,90</span>
+                                </div>
+                            </div>
+
+                            <button className="w-full bg-red-cta hover:bg-red-hover text-text-primary font-black text-lg py-4 rounded-xl shadow-xl shadow-red-cta/20 transition-all active:scale-95 uppercase italic tracking-tight mb-4">
+                                Sim! Quero o Upgrade Profissional
+                            </button>
+                            
+                            <button 
+                                onClick={onClose}
+                                className="text-text-secondary/60 hover:text-text-secondary text-xs font-bold uppercase tracking-widest transition-colors"
+                            >
+                                Não, prefiro continuar com o básico
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+        );
+
+        function App() {
+            const [timeLeft, setTimeLeft] = useState({ minutes: 14, seconds: 59 });
+            const [receiveIndex, setReceiveIndex] = useState(0);
+            const [testimonialIndex, setTestimonialIndex] = useState(0);
+            const [showUpsell, setShowUpsell] = useState(false);
+
+            const testimonials = [
+                {
+                    name: "Marcos Silva",
+                    role: "Barbeiro há 2 anos",
+                    text: "Tava com a tarde toda vazia na terça. Mandei os scripts pra 20 clientes que não vinham há 2 meses. Recuperei 8 na hora. O curso se pagou em 1 hora.",
+                    result: "+8 Agendamentos"
+                },
+                {
+                    name: "Tiago Oliveira",
+                    role: "Dono de Barbearia",
+                    text: "O que mais gostei foi a simplicidade. Não tem frescura de marketing. É papo de barbeiro pra barbeiro. Meus guris aplicaram e a agenda de sábado explodiu.",
+                    result: "Agenda Lotada"
+                },
+                {
+                    name: "Ricardo 'Pezinho'",
+                    role: "Barbeiro Autônomo",
+                    text: "Eu tinha vergonha de chamar o cliente. Com o script pronto, ficou fácil. Recuperei cliente que eu achava que tinha ido pro concorrente.",
+                    result: "R$ 450,00 Extras"
+                },
+                {
+                    name: "Felipe Santos",
+                    role: "Barbeiro Iniciante",
+                    text: "Tava começando e sem cliente. Usei a estratégia de urgência e consegui meus primeiros 15 clientes fixos. Recomendo demais!",
+                    result: "15 Novos Fixos"
+                }
+            ];
+
+            const receiveItems = [
+                { icon: PlayCircle, title: "Aula Prática", desc: "Um vídeo direto ao ponto mostrando exatamente o que eu faço para trazer o cliente de volta pra cadeira." },
+                { icon: MessageSquare, title: "Scripts Prontos", desc: "Mensagens testadas e validadas. É só copiar, colar e esperar o cliente responder confirmando o horário." },
+                { icon: Zap, title: "Estratégia de Urgência", desc: "Como fazer o cliente sentir que vai perder uma oportunidade se não agendar agora." },
+                { icon: Smartphone, title: "Modelos de WhatsApp", desc: "A estrutura correta de abordagem para não parecer um vendedor chato, mas sim um amigo." },
+                { icon: CheckCircle2, title: "Checklist de Execução", desc: "O passo a passo diário para você não se perder e garantir que a agenda lote em 24h." },
+                { icon: TrendingUp, title: "Resultado Esperado", desc: "Recuperar no mínimo 5 a 10 clientes logo na primeira aplicação. O investimento se paga no primeiro corte.", highlight: true }
+            ];
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setTimeLeft(prev => {
+                        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
+                        if (prev.minutes > 0) return { minutes: prev.minutes - 1, seconds: 59 };
+                        return prev;
+                    });
+                }, 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            return (
+                <div className="min-h-screen bg-bg-primary text-text-primary font-sans">
+                    {/* Top Urgency Bar */}
+                    <div className="bg-red-cta text-text-primary py-2 px-4 text-center text-xs font-black uppercase tracking-[0.3em] sticky top-0 z-50 shadow-2xl">
+                        Atenção: Oferta expira em {timeLeft.minutes}:{timeLeft.seconds < 10 ? `0${timeLeft.seconds}` : timeLeft.seconds}
+                    </div>
+
+                    {/* Hero Section */}
+                    <header className="relative pt-4 pb-12 px-6 overflow-hidden border-b border-gold-primary/10">
+                        <div className="absolute inset-0 z-0 opacity-10 pointer-events-none">
+                            <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-gold-primary rounded-full blur-[150px]" />
+                            <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-red-cta rounded-full blur-[150px]" />
+                        </div>
+
+                        <div className="max-w-5xl mx-auto relative z-10 text-center">
+                            <motion.div 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-bg-secondary border border-gold-primary/30 text-gold-primary text-xs font-black mb-6 uppercase tracking-[0.4em]"
+                            >
+                                <Zap className="h-4 w-4 fill-gold-primary" />
+                                Exclusivo para Profissionais
+                            </motion.div>
+                            
+                            <motion.h1 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.1 }}
+                                className="text-3xl md:text-5xl font-display font-bold leading-[0.85] tracking-tighter mb-4 uppercase italic"
+                            >
+                                Recupere seus <span className="text-gold-primary">Clientes Antigos</span> <br className="hidden md:block" /> em apenas <span className="text-gold-primary">24 horas</span>
+                            </motion.h1>
+
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ delay: 0.15 }}
+                                className="mb-8 max-w-lg mx-auto rounded-2xl overflow-hidden border-2 border-gold-primary/20 shadow-[0_0_60px_rgba(200,169,81,0.15)]"
+                            >
+                                <img 
+                                    src="https://picsum.photos/seed/barber-money/1000/1000" 
+                                    alt="Recupere 10 clientes em 24 horas" 
+                                    className="w-full h-auto"
+                                />
+                            </motion.div>
+
+                            <motion.p 
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.2 }}
+                                className="text-base md:text-lg text-text-secondary max-w-2xl mx-auto mb-6 leading-relaxed font-medium"
+                            >
+                                O método prático para lotar sua agenda usando apenas o <span className="text-text-primary font-bold">WhatsApp</span>, sem gastar 1 real com anúncios e sem precisar ser um expert em marketing.
+                            </motion.p>
+
+                            <motion.div 
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ delay: 0.3 }}
+                                className="flex flex-col items-center gap-8"
+                            >
+                                <button className="w-full max-w-lg bg-red-cta hover:bg-red-hover text-text-primary font-black text-xl md:text-2xl py-6 rounded-xl shadow-[0_20px_50px_rgba(198,40,40,0.3)] transition-all active:scale-95 uppercase italic tracking-tight group">
+                                    <span className="flex items-center justify-center gap-3">
+                                        Quero recuperar meus clientes agora
+                                        <ArrowRight className="h-6 w-6 group-hover:translate-x-2 transition-transform" />
+                                    </span>
+                                </button>
+                                
+                                <div className="flex flex-col gap-4 text-text-secondary text-xs font-black uppercase tracking-[0.2em]">
+                                    <div className="flex items-center gap-3 justify-center">
+                                        <CheckCircle2 className="h-5 w-5 text-gold-primary" />
+                                        Sem enrolação
+                                    </div>
+                                    <div className="flex items-center gap-3 justify-center">
+                                        <CheckCircle2 className="h-5 w-5 text-gold-primary" />
+                                        Resultado em 24h
+                                    </div>
+                                    <div className="flex items-center gap-3 justify-center">
+                                        <CheckCircle2 className="h-5 w-5 text-gold-primary" />
+                                        Apenas R$ 17,90
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </header>
+
+                    {/* What you will receive */}
+                    <section className="py-12 px-6 bg-bg-secondary relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-primary/30 to-transparent" />
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center mb-8">
+                                <h2 className="text-2xl md:text-4xl font-display font-bold uppercase italic mb-4">O que você vai <span className="text-gold-primary">receber</span>?</h2>
+                                <p className="text-text-secondary font-bold uppercase tracking-[0.3em] text-xs">Ferramentas de elite para o seu negócio</p>
+                            </div>
+
+                            <div className="relative max-w-4xl mx-auto">
+                                <div className="overflow-hidden">
+                                    <motion.div 
+                                        className="flex"
+                                        animate={{ x: `-${receiveIndex * 100}%` }}
+                                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                    >
+                                        {receiveItems.map((item, idx) => (
+                                            <div key={idx} className="w-full shrink-0 px-4">
+                                                <div className={`p-10 rounded-xl border h-full transition-all duration-300 hover:border-gold-primary/40 ${item.highlight ? 'bg-gold-primary text-bg-primary border-gold-primary shadow-[0_0_40px_rgba(200,169,81,0.2)]' : 'bg-bg-primary border-gold-primary/10'}`}>
+                                                    <item.icon className={`h-12 w-12 mb-8 ${item.highlight ? 'text-bg-primary' : 'text-gold-primary'}`} />
+                                                    <h3 className={`text-2xl font-bold mb-4 uppercase italic ${item.highlight ? 'text-bg-primary' : 'text-text-primary'}`}>{item.title}</h3>
+                                                    <p className={item.highlight ? 'text-bg-primary font-medium' : 'text-text-secondary leading-relaxed text-base'}>{item.desc}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </motion.div>
+                                </div>
+
+                                <button 
+                                    onClick={() => setReceiveIndex(prev => (prev - 1 + receiveItems.length) % receiveItems.length)}
+                                    className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-16 h-12 w-12 rounded-full bg-bg-primary border border-gold-primary/20 flex items-center justify-center text-gold-primary hover:bg-gold-primary hover:text-bg-primary transition-all z-20 shadow-2xl active:scale-90"
+                                >
+                                    <ChevronLeft className="h-6 w-6" />
+                                </button>
+                                <button 
+                                    onClick={() => setReceiveIndex(prev => (prev + 1) % receiveItems.length)}
+                                    className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-16 h-12 w-12 rounded-full bg-bg-primary border border-gold-primary/20 flex items-center justify-center text-gold-primary hover:bg-gold-primary hover:text-bg-primary transition-all z-20 shadow-2xl active:scale-90"
+                                >
+                                    <ChevronRight className="h-6 w-6" />
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Plans Section */}
+                    <section id="planos" className="py-12 px-6 bg-bg-primary">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center mb-10">
+                                <h2 className="text-2xl md:text-4xl font-display font-bold uppercase italic mb-4">Escolha seu <span className="text-gold-primary">Plano</span></h2>
+                                <p className="text-text-secondary font-bold uppercase tracking-[0.3em] text-[10px]">O investimento mais inteligente para sua carreira</p>
+                            </div>
+
+                            <div className="grid md:grid-cols-2 gap-12 items-stretch max-w-5xl mx-auto">
+                                <PlanCard 
+                                    title="Plano Essencial"
+                                    price="17,90"
+                                    ctaText="Quero o Plano Essencial"
+                                    onClick={() => setShowUpsell(true)}
+                                    features={[
+                                        "Método Cliente de Volta Completo",
+                                        "Scripts de Copiar e Colar",
+                                        "Checklist de Execução",
+                                        "Acesso Vitalício",
+                                        "Suporte por E-mail"
+                                    ]}
+                                />
+                                <PlanCard 
+                                    title="Plano Profissional"
+                                    price="36,90"
+                                    isPopular
+                                    ctaText="Quero o Plano Profissional"
+                                    features={[
+                                        "Tudo do Plano Essencial",
+                                        "Bônus #01: Aumento de Preço",
+                                        "Bônus #02: Oferta VIP",
+                                        "Grupo Fechado de Suporte (7 dias)",
+                                        "Aula: Como tirar fotos que vendem"
+                                    ]}
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Testimonials */}
+                    <section className="py-12 px-6 bg-bg-secondary overflow-hidden">
+                        <div className="max-w-6xl mx-auto">
+                            <div className="text-center mb-10">
+                                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-primary/10 border border-gold-primary/20 text-gold-primary text-[10px] font-bold mb-4">
+                                    <Star className="h-3 w-3 fill-gold-primary" />
+                                    Mais de 1.247 barbeiros já utilizam
+                                </div>
+                                <h2 className="text-2xl md:text-4xl font-display font-bold uppercase italic mb-2">Veja o que os barbeiros <span className="text-gold-primary">estão dizendo</span></h2>
+                            </div>
+
+                            <div className="relative max-w-4xl mx-auto">
+                                <div className="overflow-hidden px-4">
+                                    <motion.div 
+                                        className="flex"
+                                        animate={{ x: `-${testimonialIndex * 100}%` }}
+                                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                    >
+                                        {testimonials.map((testimonial, idx) => (
+                                            <div key={idx} className="w-full shrink-0 px-4">
+                                                <div className="bg-bg-primary p-10 rounded-3xl border border-gold-primary/10 relative shadow-2xl">
+                                                    <div className="flex items-center gap-4 mb-8">
+                                                        <div className="h-14 w-14 rounded-full bg-gold-primary/20 border border-gold-primary/40 flex items-center justify-center text-gold-primary font-bold text-xl">
+                                                            {testimonial.name.charAt(0)}
+                                                        </div>
+                                                        <div>
+                                                            <div className="text-lg font-bold text-text-primary uppercase italic">{testimonial.name}</div>
+                                                            <div className="text-xs text-text-secondary uppercase tracking-widest">{testimonial.role}</div>
+                                                        </div>
+                                                        <div className="ml-auto bg-gold-primary/10 text-gold-primary px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-gold-primary/20">
+                                                            {testimonial.result}
+                                                        </div>
+                                                    </div>
+                                                    <p className="text-xl md:text-2xl text-text-primary leading-relaxed italic font-medium">
+                                                        "{testimonial.text}"
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </motion.div>
+                                </div>
+                                <button 
+                                    onClick={() => setTestimonialIndex(prev => (prev - 1 + testimonials.length) % testimonials.length)}
+                                    className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 md:-translate-x-12 h-12 w-12 rounded-full bg-bg-primary border border-gold-primary/20 flex items-center justify-center text-gold-primary hover:bg-gold-primary hover:text-bg-primary transition-all z-20 shadow-2xl active:scale-90"
+                                >
+                                    <ChevronLeft className="h-6 w-6" />
+                                </button>
+                                <button 
+                                    onClick={() => setTestimonialIndex(prev => (prev + 1) % testimonials.length)}
+                                    className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 md:translate-x-12 h-12 w-12 rounded-full bg-bg-primary border border-gold-primary/20 flex items-center justify-center text-gold-primary hover:bg-gold-primary hover:text-bg-primary transition-all z-20 shadow-2xl active:scale-90"
+                                >
+                                    <ChevronRight className="h-6 w-6" />
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* FAQ */}
+                    <section className="py-12 px-6 bg-bg-secondary">
+                        <div className="max-w-3xl mx-auto">
+                            <div className="text-center mb-10">
+                                <h2 className="text-2xl md:text-4xl font-display font-bold uppercase italic mb-4">Perguntas <span className="text-gold-primary">Frequentes</span></h2>
+                            </div>
+
+                            <div className="space-y-4">
+                                <FAQItem 
+                                    question="Funciona mesmo se eu tiver poucos clientes antigos?"
+                                    answer="Com certeza. Se você tiver 10 nomes na sua lista, o método já funciona. O objetivo é extrair o máximo de quem já conhece seu trabalho."
+                                />
+                                <FAQItem 
+                                    question="Preciso investir em anúncio?"
+                                    answer="Não. Zero reais. Você vai usar apenas o seu WhatsApp e a lista de contatos que você já tem no celular ou no seu sistema."
+                                />
+                                <FAQItem 
+                                    question="Serve para barbeiro iniciante?"
+                                    answer="Sim! Inclusive é melhor começar do jeito certo. Você já começa criando uma base de clientes fiel e sabendo como trazer eles de volta."
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Final CTA */}
+                    <footer className="py-12 px-6 bg-bg-primary text-center relative">
+                        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold-primary/50 to-transparent" />
+                        <div className="max-w-4xl mx-auto">
+                            <h2 className="text-3xl md:text-5xl font-display font-bold uppercase italic mb-8 leading-[0.9]">
+                                Pare de perder dinheiro com a <span className="text-gold-primary">cadeira vazia</span>
+                            </h2>
+                            <button className="w-full max-w-lg bg-red-cta hover:bg-red-hover text-text-primary font-black text-xl py-5 rounded-xl shadow-[0_30px_60px_rgba(198,40,40,0.4)] transition-all active:scale-95 uppercase italic tracking-tight mb-8 group">
+                                <span className="flex items-center justify-center gap-4">
+                                    Quero meu acesso agora
+                                    <ArrowRight className="h-6 w-6 group-hover:translate-x-3 transition-transform" />
+                                </span>
+                            </button>
+                            <div className="mt-16 pt-8 border-t border-gold-primary/10 text-[10px] font-bold uppercase tracking-[0.5em] text-text-secondary/20">
+                                © {new Date().getFullYear()} Método Cliente de Volta • Todos os direitos reservados
+                            </div>
+                        </div>
+                    </footer>
+
+                    <UpsellPopup isOpen={showUpsell} onClose={() => setShowUpsell(false)} />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
